@@ -1,113 +1,106 @@
-'use client';
+import Link from 'next/link';
+import { Activity, AlertTriangle, ArrowUpRight, CalendarClock } from 'lucide-react';
+import { erpMetrics, erpModules } from '@/lib/erp-data';
 
-import { useEffect, useState } from 'react';
-import {
-  ClipboardList, ShieldCheck, FlaskConical, GitPullRequest,
-  AlertTriangle, TrendingUp, Activity, Clock,
-} from 'lucide-react';
-import { dashboardApi } from '@/lib/api';
-
-interface KpiCardProps {
-  icon: React.ElementType;
-  label: string;
-  value: number | string;
-  sub?: string;
-  color: string;
-}
-
-function KpiCard({ icon: Icon, label, value, sub, color }: KpiCardProps) {
+function KpiCard({ metric }: { metric: (typeof erpMetrics)[number] }) {
   return (
     <div className="bg-slate-800 border border-slate-700 rounded-xl p-5 hover:border-slate-600 transition-colors">
-      <div className="flex items-start justify-between mb-3">
-        <div className={`p-2.5 rounded-lg ${color}`}>
-          <Icon size={18} className="text-white" />
-        </div>
+      <div className={`w-10 h-10 rounded-lg ${metric.color} flex items-center justify-center mb-4`}>
+        <metric.icon size={18} className="text-white" />
       </div>
-      <p className="text-slate-400 text-xs mb-1">{label}</p>
-      <p className="text-white text-3xl font-bold">{value}</p>
-      {sub && <p className="text-slate-500 text-xs mt-1">{sub}</p>}
+      <p className="text-slate-400 text-xs mb-1">{metric.label}</p>
+      <p className="text-white text-3xl font-bold">{metric.value}</p>
+      <p className="text-slate-500 text-xs mt-1">{metric.sub}</p>
     </div>
   );
 }
 
+const closingTasks = [
+  { title: '매출 마감 전표 검토', owner: '회계팀', due: '오늘 17:00', state: '진행 중' },
+  { title: '안전재고 미달 품목 발주 전환', owner: '구매팀', due: '오늘 18:00', state: '확인 필요' },
+  { title: 'L2 생산라인 자재 대기 해소', owner: '생산관리', due: '내일 10:00', state: '위험' },
+  { title: '30일 초과 미수금 회수 계획', owner: '영업관리', due: '내일 15:00', state: '진행 중' },
+];
+
 export default function DashboardPage() {
-  const [kpi, setKpi] = useState<any>(null);
-  const [logs, setLogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    dashboardApi.getKpi()
-      .then((data) => {
-        setKpi(data.kpi);
-        setLogs(data.recentAuditLogs ?? []);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
-  const ACTION_LABELS: Record<string, string> = {
-    CREATE: '등록', UPDATE: '수정', SUBMIT: '상신', APPROVE: '승인',
-    REJECT: '반려', RESUBMIT: '재상신', CLOSE: '종결',
-  };
-  const ENTITY_LABELS: Record<string, string> = {
-    Project: '과제', Document: '문서', ApprovalRequest: '승인', Issue: '이슈',
-    TestPlan: '시험계획', TestResult: '시험결과', ChangeRequest: '변경요청',
-  };
-
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-white text-2xl font-bold">AX-ERP Dashboard</h1>
-        <p className="text-slate-400 text-sm mt-0.5">AX-ERP 업무 현황 및 주요 지표</p>
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <h1 className="text-white text-2xl font-bold">AX-ERP 통합 대시보드</h1>
+          <p className="text-slate-400 text-sm mt-0.5">
+            영업, 구매, 재고, 생산, 회계, 인사 운영 현황을 한곳에서 확인합니다.
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 text-xs">
+          <CalendarClock size={14} />
+          2026년 7월 운영 마감 기준
+        </div>
       </div>
 
-      {/* KPI Grid */}
-      {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-32 bg-slate-800 rounded-xl animate-pulse" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KpiCard icon={ClipboardList} label="전체 업무" value={kpi?.totalProjects ?? 0} color="bg-indigo-600" />
-          <KpiCard icon={TrendingUp} label="진행 중" value={kpi?.inProgressProjects ?? 0} color="bg-emerald-600" />
-          <KpiCard icon={Clock} label="지연 업무" value={kpi?.delayedProjects ?? 0} sub="즉시 검토 필요" color="bg-orange-600" />
-          <KpiCard icon={ShieldCheck} label="승인 대기" value={kpi?.pendingApprovals ?? 0} color="bg-violet-600" />
-          <KpiCard icon={FlaskConical} label="시험 예정" value={kpi?.plannedTests ?? 0} color="bg-cyan-600" />
-          <KpiCard icon={GitPullRequest} label="변경 요청 중" value={kpi?.requestedChanges ?? 0} color="bg-blue-600" />
-          <KpiCard icon={AlertTriangle} label="오픈 이슈" value={kpi?.openIssues ?? 0} color="bg-yellow-600" />
-          <KpiCard icon={Activity} label="긴급 이슈" value={kpi?.criticalIssues ?? 0} sub="CRITICAL" color="bg-red-600" />
-        </div>
-      )}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        {erpMetrics.map((metric) => (
+          <KpiCard key={metric.label} metric={metric} />
+        ))}
+      </div>
 
-      {/* Activity Feed */}
-      <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
-        <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-          <Activity size={16} className="text-indigo-400" />
-          최근 활동 이력
-        </h2>
-        {logs.length === 0 ? (
-          <p className="text-slate-500 text-sm">활동 내역이 없습니다.</p>
-        ) : (
-          <div className="space-y-3">
-            {logs.map((log) => (
-              <div key={log.id} className="flex items-start gap-3 py-2 border-b border-slate-700/50 last:border-0">
-                <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-slate-300 text-sm">
-                    <span className="font-medium text-white">{log.userName}</span>
-                    {' '}이(가) {ENTITY_LABELS[log.entityType] ?? log.entityType}를{' '}
-                    <span className="text-indigo-400">{ACTION_LABELS[log.action] ?? log.action}</span>했습니다.
-                  </p>
-                  <p className="text-slate-500 text-xs mt-0.5">
-                    {new Date(log.createdAt).toLocaleString('ko-KR')}
-                  </p>
+      <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-5">
+        <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
+            <div>
+              <h2 className="text-white font-semibold">ERP 모듈 현황</h2>
+              <p className="text-slate-500 text-xs mt-0.5">핵심 업무 영역별 빠른 진입</p>
+            </div>
+            <Activity size={17} className="text-indigo-400" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            {erpModules.map((module) => (
+              <Link
+                key={module.href}
+                href={module.href}
+                className="group p-5 border-b md:odd:border-r border-slate-700 hover:bg-slate-700/30 transition"
+              >
+                <div className="flex items-start gap-3">
+                  <div className={`w-10 h-10 rounded-lg ${module.color} flex items-center justify-center`}>
+                    <module.icon size={18} className="text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <h3 className="text-white font-medium">{module.title}</h3>
+                      <ArrowUpRight size={13} className="text-slate-500 group-hover:text-indigo-400" />
+                    </div>
+                    <p className="text-slate-500 text-xs mt-1 leading-5">{module.summary}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
+            <div>
+              <h2 className="text-white font-semibold">오늘의 관리 항목</h2>
+              <p className="text-slate-500 text-xs mt-0.5">마감 전 확인이 필요한 업무</p>
+            </div>
+            <AlertTriangle size={17} className="text-amber-400" />
+          </div>
+          <div className="divide-y divide-slate-700">
+            {closingTasks.map((task) => (
+              <div key={task.title} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-slate-200 text-sm font-medium">{task.title}</p>
+                    <p className="text-slate-500 text-xs mt-1">{task.owner} · {task.due}</p>
+                  </div>
+                  <span className="px-2 py-1 rounded-full bg-indigo-600/20 text-indigo-300 text-[11px] whitespace-nowrap">
+                    {task.state}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
