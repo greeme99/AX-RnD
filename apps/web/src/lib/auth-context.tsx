@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { authApi } from './api';
 
 interface User {
   id: string;
@@ -23,41 +22,39 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+const demoUser: User = {
+  id: 'demo-user',
+  email: 'demo@ax-platform.local',
+  name: 'Demo User',
+  role: 'ADMIN',
+  deptCode: 'RND',
+  companyCode: 'AX',
+};
+
+const demoToken = 'demo-session';
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(demoUser);
+  const [token, setToken] = useState<string | null>(demoToken);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('ax_token');
-    if (storedToken) {
-      setToken(storedToken);
-      authApi.me()
-        .then((u) => setUser(u))
-        .catch(() => {
-          localStorage.removeItem('ax_token');
-          setToken(null);
-        })
-        .finally(() => setIsLoading(false));
-    } else {
-      setIsLoading(false);
-    }
+    localStorage.setItem('ax_token', demoToken);
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const res = await authApi.login(email, password);
-    localStorage.setItem('ax_token', res.accessToken);
-    setToken(res.accessToken);
-    setUser(res.user);
+  const login = async () => {
+    localStorage.setItem('ax_token', demoToken);
+    setToken(demoToken);
+    setUser(demoUser);
     router.push('/dashboard');
   };
 
   const logout = () => {
-    localStorage.removeItem('ax_token');
-    setToken(null);
-    setUser(null);
-    router.push('/login');
+    localStorage.setItem('ax_token', demoToken);
+    setToken(demoToken);
+    setUser(demoUser);
+    router.push('/dashboard');
   };
 
   return (
