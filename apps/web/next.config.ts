@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   },
   ...(isGithubPages
     ? {
-        basePath: "/AX-PLM",
-        assetPrefix: "/AX-PLM/",
+        basePath: "/AX-ERP",
+        assetPrefix: "/AX-ERP/",
       }
     : {}),
 };
