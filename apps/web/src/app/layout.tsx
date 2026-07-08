@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata: Metadata = {
-  title: "R&D PLM Portal | AX Platform",
-  description: "제조업 R&D 과제·설계·시험·승인·변경·이슈 통합 관리 포탈",
+  title: "AX-ERP Dashboard",
+  description: "AX-ERP 통합 업무 대시보드",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

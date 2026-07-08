@@ -14,9 +14,9 @@ const navGroups = [
   {
     label: 'Overview',
     items: [
-      { icon: LayoutDashboard, label: '통합 대시보드', href: '/dashboard' },
-      { icon: ClipboardList,   label: 'R&D 과제',     href: '/projects' },
-      { icon: FileCheck2,      label: '설계 문서',     href: '/documents' },
+      { icon: LayoutDashboard, label: 'AX-ERP 대시보드', href: '/dashboard' },
+      { icon: ClipboardList,   label: '업무 과제',        href: '/projects' },
+      { icon: FileCheck2,      label: '업무 문서',        href: '/documents' },
     ],
   },
   {
@@ -38,7 +38,7 @@ const navGroups = [
 ];
 
 const ROLE_LABELS: Record<string, string> = {
-  ADMIN: '시스템 관리자', PMO: 'R&D PM', ENG: '연구원',
+  ADMIN: '시스템 관리자', PMO: 'ERP PM', ENG: '실무 담당자',
   REV: '검토자', APR: '승인자', QA: '시험/품질',
 };
 
@@ -70,8 +70,8 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
               <span className="text-white font-bold text-sm">AX</span>
             </div>
             <div>
-              <p className="text-white text-sm font-bold leading-tight">R&D PLM</p>
-              <p className="text-slate-500 text-[10px]">Portal v1.0</p>
+              <p className="text-white text-sm font-bold leading-tight">AX-ERP</p>
+              <p className="text-slate-500 text-[10px]">Dashboard v1.0</p>
             </div>
           </div>
         </div>

@@ -41,7 +41,7 @@ export default function ProjectsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-white text-2xl font-bold">R&D 과제 관리</h1>
+          <h1 className="text-white text-2xl font-bold">AX-ERP 업무 관리</h1>
           <p className="text-slate-400 text-sm mt-0.5">총 {total}건</p>
         </div>
         <Link

@@ -57,8 +57,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-white text-2xl font-bold">통합 대시보드</h1>
-        <p className="text-slate-400 text-sm mt-0.5">R&D 과제 현황 및 주요 지표</p>
+        <h1 className="text-white text-2xl font-bold">AX-ERP Dashboard</h1>
+        <p className="text-slate-400 text-sm mt-0.5">AX-ERP 업무 현황 및 주요 지표</p>
       </div>
 
       {/* KPI Grid */}
@@ -70,9 +70,9 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KpiCard icon={ClipboardList} label="전체 과제" value={kpi?.totalProjects ?? 0} color="bg-indigo-600" />
+          <KpiCard icon={ClipboardList} label="전체 업무" value={kpi?.totalProjects ?? 0} color="bg-indigo-600" />
           <KpiCard icon={TrendingUp} label="진행 중" value={kpi?.inProgressProjects ?? 0} color="bg-emerald-600" />
-          <KpiCard icon={Clock} label="지연 과제" value={kpi?.delayedProjects ?? 0} sub="즉시 검토 필요" color="bg-orange-600" />
+          <KpiCard icon={Clock} label="지연 업무" value={kpi?.delayedProjects ?? 0} sub="즉시 검토 필요" color="bg-orange-600" />
           <KpiCard icon={ShieldCheck} label="승인 대기" value={kpi?.pendingApprovals ?? 0} color="bg-violet-600" />
           <KpiCard icon={FlaskConical} label="시험 예정" value={kpi?.plannedTests ?? 0} color="bg-cyan-600" />
           <KpiCard icon={GitPullRequest} label="변경 요청 중" value={kpi?.requestedChanges ?? 0} color="bg-blue-600" />
