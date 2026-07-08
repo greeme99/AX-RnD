@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.*
+
+# build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+
+# environment and local config
+.env
+.env.*
+!.env.example
+.vercel/
+
+# logs and caches
+*.log
+.pnpm-debug.log*
+*.tsbuildinfo
+
+# OS/editor files
+.DS_Store
+*.swp
+
+# local agent state
+.agents/
+.codex/
+
+# Office lock files
+~$*

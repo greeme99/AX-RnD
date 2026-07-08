@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  ADMIN   // ROLE-ADM
+  PMO     // ROLE-PMO
+  ENG     // ROLE-ENG
+  REV     // ROLE-REV
+  APR     // ROLE-APR
+  QA      // ROLE-QA
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  REVIEW
+  ON_HOLD
+  DELAYED
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DocumentStatus {
+  DRAFT
+  REQUESTED
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  ON_HOLD
+}
+
+enum TestStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum Judgment {
+  PASS
+  FAIL
+  CONDITIONAL_PASS
+}
+
+enum ChangeStatus {
+  REQUESTED
+  REVIEWING
+  APPROVED
+  REJECTED
+  IMPLEMENTED
+  CANCELLED
+}
+
+enum IssueType {
+  DEFECT
+  RISK
+  ON_HOLD
+  REQUEST
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ── Models ───────────────────────────────────────────────────────────────
+
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  name        String
+  role        UserRole @default(ENG)
+  deptCode    String   @default("") @map("dept_code")
+  companyCode String   @default("DY") @map("company_code")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  ownedProjects      Project[]         @relation("ProjectOwner")
+  approvalRequests   ApprovalRequest[] @relation("Requester")
+  approvalDecisions  ApprovalRequest[] @relation("Approver")
+  testPlans          TestPlan[]
+  issues             Issue[]
+  auditLogs          AuditLog[]
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  projectCode String        @unique @map("project_code")
+  name        String
+  projectType String        @map("project_type")
+  deptCode    String        @map("dept_code")
+  companyCode String        @default("DY") @map("company_code")
+  ownerId     String        @map("owner_id")
+  priority    Priority      @default(MEDIUM)
+  status      ProjectStatus @default(DRAFT)
+  goal        String?
+  startDate   DateTime?     @map("start_date")
+  endDate     DateTime?     @map("end_date")
+  deletedAt   DateTime?     @map("deleted_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  createdBy   String        @map("created_by")
+  updatedBy   String        @map("updated_by")
+
+  owner          User            @relation("ProjectOwner", fields: [ownerId], references: [id])
+  stages         ProjectStage[]
+  documents      Document[]
+  testPlans      TestPlan[]
+  changeRequests ChangeRequest[]
+  issues         Issue[]
+
+  @@map("projects")
+}
+
+model ProjectStage {
+  id           String   @id @default(uuid())
+  projectId    String   @map("project_id")
+  stageName    String   @map("stage_name")
+  stageOrder   Int      @default(0) @map("stage_order")
+  progressRate Int      @default(0) @map("progress_rate")
+  status       String   @default("PENDING")
+  startDate    DateTime? @map("start_date")
+  endDate      DateTime? @map("end_date")
+  deliverable  String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@map("project_stages")
+}
+
+model Document {
+  id            String         @id @default(uuid())
+  projectId     String         @map("project_id")
+  docType       String         @map("doc_type")
+  title         String
+  version       String         @default("v1.0")
+  filePath      String?        @map("file_path")
+  fileName      String?        @map("file_name")
+  fileSize      Int?           @map("file_size")
+  validityFlag  Boolean        @default(true) @map("validity_flag")
+  status        DocumentStatus @default(DRAFT)
+  tags          String[]       @default([])
+  securityLevel String         @default("INTERNAL") @map("security_level")
+  deletedAt     DateTime?      @map("deleted_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  createdBy     String         @map("created_by")
+  updatedBy     String         @map("updated_by")
+
+  project          Project           @relation(fields: [projectId], references: [id])
+  approvalRequests ApprovalRequest[]
+
+  @@map("documents")
+}
+
+model ApprovalRequest {
+  id          String           @id @default(uuid())
+  documentId  String           @map("document_id")
+  requesterId String           @map("requester_id")
+  approverId  String           @map("approver_id")
+  currentStep Int              @default(1) @map("current_step")
+  totalSteps  Int              @default(3) @map("total_steps")
+  decision    ApprovalDecision @default(PENDING)
+  comment     String?
+  rejectReason String?         @map("reject_reason")
+  requestedAt DateTime         @default(now()) @map("requested_at")
+  decidedAt   DateTime?        @map("decided_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  document  Document @relation(fields: [documentId], references: [id])
+  requester User     @relation("Requester", fields: [requesterId], references: [id])
+  approver  User     @relation("Approver", fields: [approverId], references: [id])
+
+  @@map("approval_requests")
+}
+
+model TestPlan {
+  id            String     @id @default(uuid())
+  projectId     String     @map("project_id")
+  testName      String     @map("test_name")
+  testType      String     @map("test_type")
+  testCondition String?    @map("test_condition")
+  sampleCount   Int        @default(1) @map("sample_count")
+  plannedDate   DateTime?  @map("planned_date")
+  ownerId       String     @map("owner_id")
+  status        TestStatus @default(PLANNED)
+  deletedAt     DateTime?  @map("deleted_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  createdBy     String     @map("created_by")
+  updatedBy     String     @map("updated_by")
+
+  project     Project      @relation(fields: [projectId], references: [id])
+  owner       User         @relation(fields: [ownerId], references: [id])
+  testResults TestResult[]
+
+  @@map("test_plans")
+}
+
+model TestResult {
+  id             String    @id @default(uuid())
+  testPlanId     String    @map("test_plan_id")
+  judgment       Judgment
+  measuredValue  String?   @map("measured_value")
+  failReason     String?   @map("fail_reason")
+  retestRequired Boolean   @default(false) @map("retest_required")
+  filePath       String?   @map("file_path")
+  testedAt       DateTime  @default(now()) @map("tested_at")
+  testerId       String    @map("tester_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  testPlan TestPlan @relation(fields: [testPlanId], references: [id])
+
+  @@map("test_results")
+}
+
+model ChangeRequest {
+  id           String       @id @default(uuid())
+  projectId    String       @map("project_id")
+  title        String
+  changeReason String       @map("change_reason")
+  impactScope  String       @map("impact_scope")
+  beforeVersion String?     @map("before_version")
+  afterVersion  String?     @map("after_version")
+  urgency      Priority     @default(MEDIUM)
+  status       ChangeStatus @default(REQUESTED)
+  requesterId  String       @map("requester_id")
+  reviewComment String?     @map("review_comment")
+  implementedAt DateTime?   @map("implemented_at")
+  deletedAt    DateTime?    @map("deleted_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  createdBy    String       @map("created_by")
+  updatedBy    String       @map("updated_by")
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@map("change_requests")
+}
+
+model Issue {
+  id          String      @id @default(uuid())
+  projectId   String      @map("project_id")
+  issueType   IssueType   @map("issue_type")
+  title       String
+  content     String?
+  severity    Severity    @default(MEDIUM)
+  status      IssueStatus @default(OPEN)
+  ownerId     String      @map("owner_id")
+  actionPlan  String?     @map("action_plan")
+  dueDate     DateTime?   @map("due_date")
+  resolvedAt  DateTime?   @map("resolved_at")
+  deletedAt   DateTime?   @map("deleted_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  createdBy   String      @map("created_by")
+  updatedBy   String      @map("updated_by")
+
+  project Project @relation(fields: [projectId], references: [id])
+  owner   User    @relation(fields: [ownerId], references: [id])
+
+  @@map("issues")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  before     Json?
+  after      Json?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
