@@ -14,7 +14,7 @@ const navGroups = [
   {
     label: 'Overview',
     items: [
-      { icon: LayoutDashboard, label: 'AX-ERP 대시보드', href: '/dashboard' },
+      { icon: LayoutDashboard, label: '대시보드', href: '/dashboard' },
       { icon: ClipboardList,   label: '업무 과제',        href: '/projects' },
       { icon: FileCheck2,      label: '업무 문서',        href: '/documents' },
     ],
@@ -70,7 +70,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
               <span className="text-white font-bold text-sm">AX</span>
             </div>
             <div>
-              <p className="text-white text-sm font-bold leading-tight">AX-ERP</p>
+              <p className="text-white text-sm font-bold leading-tight">AX R&D PLM</p>
               <p className="text-slate-500 text-[10px]">Dashboard v1.0</p>
             </div>
           </div>

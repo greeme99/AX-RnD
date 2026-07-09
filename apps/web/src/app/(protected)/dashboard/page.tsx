@@ -57,8 +57,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-white text-2xl font-bold">AX-ERP Dashboard</h1>
-        <p className="text-slate-400 text-sm mt-0.5">AX-ERP 업무 현황 및 주요 지표</p>
+        <h1 className="text-white text-2xl font-bold">AX R&D PLM Portal</h1>
+        <p className="text-slate-400 text-sm mt-0.5">R&D 업무 현황 및 주요 지표</p>
       </div>
 
       {/* KPI Grid */}
