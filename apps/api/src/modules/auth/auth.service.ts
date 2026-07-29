@@ -28,12 +28,8 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
 
-    // password 필드가 없는 경우(기존 데이터) 임시 처리
-    const passwordHash = (user as any).passwordHash ?? null;
-    if (passwordHash) {
-      const valid = await bcrypt.compare(dto.password, passwordHash);
-      if (!valid) throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
-    }
+    const valid = user.passwordHash && await bcrypt.compare(dto.password, user.passwordHash);
+    if (!valid) throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
 
     const payload = { sub: user.id, email: user.email, role: user.role };
     const accessToken = this.jwtService.sign(payload);
@@ -64,7 +60,7 @@ export class AuthService {
         role: (dto.role as any) ?? 'ENG',
         deptCode: dto.deptCode ?? '',
         companyCode: dto.companyCode ?? 'DY',
-        // passwordHash 저장 (스키마에 추가 필요 시 migration 활용)
+        passwordHash,
       },
     });
 

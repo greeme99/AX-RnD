@@ -103,6 +103,7 @@ model User {
   id          String   @id @default(uuid())
   email       String   @unique
   name        String
+  passwordHash String? @map("password_hash")
   role        UserRole @default(ENG)
   deptCode    String   @default("") @map("dept_code")
   companyCode String   @default("DY") @map("company_code")
