@@ -1,5 +1,5 @@
 // API 기본 URL
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4080';
 
 function getToken(): string | null {
   if (typeof window === 'undefined') return null;
