@@ -1,28 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 
 export default function LoginPage() {
-  const { login } = useAuth();
-  const [email, setEmail] = useState('greeme99@gmail.com');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      await login(email, password);
-    } catch (err: any) {
-      setError(err.message ?? '로그인에 실패했습니다.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { ssoError } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#eef2f7] text-slate-800">
@@ -45,59 +26,13 @@ export default function LoginPage() {
         <div className="bg-white border border-slate-200 rounded-md p-8 shadow-sm">
           <h1 className="text-slate-800 text-xl font-semibold mb-6">로그인</h1>
 
-          {error && (
+          {ssoError && (
             <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-              {error}
+              {ssoError}
             </div>
           )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-slate-600 text-sm font-medium mb-1.5">이메일</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-md bg-white border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition"
-                placeholder="user@company.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-600 text-sm font-medium mb-1.5">비밀번호</label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2.5 pr-16 rounded-md bg-white border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition"
-                  placeholder="••••••••"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-                  aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 px-4 text-sm font-medium text-blue-600 hover:text-blue-700"
-                >
-                  {showPassword ? '숨기기' : '보기'}
-                </button>
-              </div>
-            </div>
-
-            <button
-              id="login-btn"
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold transition"
-            >
-              {loading ? '로그인 중...' : '로그인'}
-            </button>
-          </form>
+          <p className="mb-5 text-sm text-slate-500">AX Platform Single Sign-On으로 계정을 확인하고 있습니다.</p>
+          <a href="http://localhost:3010/" className="block w-full py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-center text-white font-semibold transition">All-in-One 로그인으로 이동</a>
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">

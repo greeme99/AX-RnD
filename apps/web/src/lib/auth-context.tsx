@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from './api';
+import { consumeSsoCallback, hasSsoError, startSilentSsoLogin } from './oidc';
 
 interface User {
   id: string;
@@ -17,7 +18,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  ssoError: string | null;
   logout: () => void;
 }
 
@@ -27,9 +28,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [ssoError, setSsoError] = useState<string | null>(null);
+  const started = useRef(false);
   const router = useRouter();
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const storedToken = localStorage.getItem('ax_token');
     if (storedToken) {
       setToken(storedToken);
@@ -40,18 +45,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setToken(null);
         })
         .finally(() => setIsLoading(false));
-    } else {
-      setIsLoading(false);
+      return;
     }
+    const restoreSsoSession = async () => {
+      try {
+        const oidcAccessToken = await consumeSsoCallback();
+        if (oidcAccessToken) {
+          const res = await authApi.sso(oidcAccessToken);
+          localStorage.setItem('ax_token', res.accessToken);
+          setToken(res.accessToken);
+          setUser(res.user);
+          router.push('/dashboard');
+          return;
+        }
+        if (hasSsoError()) {
+          setSsoError('All-in-One에서 먼저 로그인한 뒤 다시 접속하세요.');
+          return;
+        }
+        await startSilentSsoLogin();
+      } catch (error) {
+        setSsoError(error instanceof Error ? error.message : 'SSO 로그인에 실패했습니다.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    restoreSsoSession();
   }, []);
-
-  const login = async (email: string, password: string) => {
-    const res = await authApi.login(email, password);
-    localStorage.setItem('ax_token', res.accessToken);
-    setToken(res.accessToken);
-    setUser(res.user);
-    router.push('/dashboard');
-  };
 
   const logout = () => {
     localStorage.removeItem('ax_token');
@@ -61,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, ssoError, logout }}>
       {children}
     </AuthContext.Provider>
   );

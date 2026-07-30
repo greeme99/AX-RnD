@@ -30,6 +30,11 @@ export const authApi = {
       body: JSON.stringify({ email, password }),
     }),
   me: () => request<any>('/api/v1/auth/me'),
+  sso: (accessToken: string) =>
+    request<{ accessToken: string; user: any }>('/api/v1/auth/sso', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }),
 };
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────

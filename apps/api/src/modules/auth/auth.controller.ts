@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Request, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Request, UseGuards, UnauthorizedException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import type { LoginDto, RegisterDto } from './auth.service';
@@ -13,6 +13,15 @@ export class AuthController {
   @ApiOperation({ summary: '로그인' })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('sso')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Keycloak SSO 도메인 세션 교환' })
+  loginWithSso(@Request() request: { headers: { authorization?: string } }) {
+    const authorization = request.headers.authorization;
+    if (!authorization?.startsWith('Bearer ')) throw new UnauthorizedException('SSO 토큰이 필요합니다.');
+    return this.authService.loginWithSso(authorization.slice('Bearer '.length));
   }
 
   @Post('register')

@@ -1,5 +1,6 @@
-import { Injectable, UnauthorizedException, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, NotFoundException, ConflictException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -22,6 +23,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private config: ConfigService,
   ) {}
 
   async login(dto: LoginDto) {
@@ -36,6 +38,36 @@ export class AuthService {
 
     return {
       accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        deptCode: user.deptCode,
+        companyCode: user.companyCode,
+      },
+    };
+  }
+
+  async loginWithSso(accessToken: string) {
+    const issuer = this.config.get<string>('OIDC_ISSUER', 'http://localhost:8081/realms/ax-enterprise').replace(/\/$/, '');
+    let response: Response;
+    try {
+      response = await fetch(`${issuer}/protocol/openid-connect/userinfo`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+    } catch {
+      throw new ServiceUnavailableException('SSO 사용자 정보를 확인할 수 없습니다.');
+    }
+    if (!response.ok) throw new UnauthorizedException('유효하지 않은 SSO 토큰입니다.');
+    const claims = await response.json() as { email?: string };
+    if (!claims.email) throw new UnauthorizedException('SSO 계정 이메일이 없습니다.');
+    const user = await this.prisma.user.findUnique({ where: { email: claims.email } });
+    if (!user || !user.isActive) throw new ForbiddenException('R&D 접근 권한이 없습니다.');
+    const payload = { sub: user.id, email: user.email, role: user.role };
+    const accessTokenForDomain = this.jwtService.sign(payload);
+    return {
+      accessToken: accessTokenForDomain,
       user: {
         id: user.id,
         email: user.email,
