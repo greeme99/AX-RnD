@@ -61,8 +61,8 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="rd-portal min-h-screen bg-[#eef2f7] text-slate-800">
-      <header className="rd-platform-header"><div className="rd-brand"><strong>AX Platform</strong><span>R&amp;D</span></div><div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div></header>
-      <nav className="rd-domain-nav" aria-label="AX Platform 메뉴"><span>⌂</span><span>MY</span><span>PLM</span><span>MES</span><span>WMS</span><span>QMS</span><span>CRM</span><span>ERP</span><span>EIS</span><span className="active">R&amp;D</span></nav>
+      <header className="rd-platform-header"><div className="rd-brand"><strong>R&amp;D Portal</strong><span>R&amp;D HQ</span></div><div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div></header>
+      <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴"><span>⌂</span><span>MY</span><span className="active">과제 관리</span><span>업무 문서</span><span>시험 계획</span><span>승인</span><span>변경 관리</span><span>이슈/Risk</span><span>시스템 설정</span></nav>
       <div className="rd-workspace flex min-h-[calc(100vh-112px)]">
       {/* Sidebar */}
       <aside className="w-60 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col">
