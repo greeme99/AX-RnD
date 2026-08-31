@@ -46,6 +46,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const activeItem = navGroups.flatMap((group) => group.items).find((item) => pathname.startsWith(item.href));
 
   useEffect(() => {
     if (!isLoading && !user) router.push('/login');
@@ -66,17 +67,9 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
       <div className="rd-workspace flex min-h-[calc(100vh-112px)]">
       {/* Sidebar */}
       <aside className="w-60 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col">
-        {/* Logo */}
         <div className="px-5 py-4 border-b border-slate-200 bg-[#1b2a57]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
-              <span className="text-white font-bold text-sm">AX</span>
-            </div>
-            <div>
-              <p className="text-white text-sm font-bold leading-tight">AX R&D</p>
-              <p className="text-slate-300 text-[10px]">연구개발 운영</p>
-            </div>
-          </div>
+          <p className="text-white text-base font-bold leading-tight">{activeItem?.label ?? 'MY'}</p>
+          <p className="mt-1 text-slate-300 text-xs">3개 그룹 · 9개 메뉴</p>
         </div>
 
         {/* Nav */}

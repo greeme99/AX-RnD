@@ -3,6 +3,8 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import type { LoginDto, RegisterDto } from './auth.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 
 @ApiTags('auth')
 @Controller('api/v1/auth')
@@ -24,7 +26,11 @@ export class AuthController {
     return this.authService.loginWithSso(authorization.slice('Bearer '.length));
   }
 
+  // 가드가 없으면 누구나 계정을 만들고 password 로그인으로 SSO 게이트를 우회할 수 있다 (SSO 리뷰 P0-3).
   @Post('register')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
   @ApiOperation({ summary: '회원 등록 (관리자 전용)' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);

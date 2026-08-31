@@ -1,9 +1,28 @@
 'use client';
 
+import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { clearSsoAttempt, startInteractiveSsoLogin } from '@/lib/oidc';
 
 export default function LoginPage() {
   const { ssoError } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // 포털을 거치지 않고 여기서 바로 Keycloak 로그인으로 진입한다 (2026-07-31 요구사항).
+  async function signIn() {
+    setBusy(true);
+    setError(null);
+    try {
+      clearSsoAttempt();
+      await startInteractiveSsoLogin();
+    } catch (e) {
+      setBusy(false);
+      setError(e instanceof Error ? e.message : 'SSO 로그인에 실패했습니다.');
+    }
+  }
+
+  const message = error ?? ssoError;
 
   return (
     <div className="min-h-screen bg-[#eef2f7] text-slate-800">
@@ -26,13 +45,23 @@ export default function LoginPage() {
         <div className="bg-white border border-slate-200 rounded-md p-8 shadow-sm">
           <h1 className="text-slate-800 text-xl font-semibold mb-6">로그인</h1>
 
-          {ssoError && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-              {ssoError}
+          {message && (
+            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
+              {message}
             </div>
           )}
-          <p className="mb-5 text-sm text-slate-500">AX Platform Single Sign-On으로 계정을 확인하고 있습니다.</p>
-          <a href="http://localhost:3010/" className="block w-full py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-center text-white font-semibold transition">All-in-One 로그인으로 이동</a>
+          <p className="mb-5 text-sm text-slate-500">AX Platform Single Sign-On으로 계정을 확인합니다.</p>
+          <button
+            type="button"
+            onClick={signIn}
+            disabled={busy}
+            className="block w-full py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-center text-white font-semibold transition"
+          >
+            {busy ? 'SSO 로그인 중…' : 'AX Platform SSO 로그인'}
+          </button>
+          <a href="http://localhost:3010/" className="mt-3 block text-center text-xs text-slate-500 underline">
+            All-in-One 포털로 이동
+          </a>
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
