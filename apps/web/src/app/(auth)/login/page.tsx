@@ -26,8 +26,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#eef2f7] text-slate-800">
-      <header className="rd-platform-header"><div className="rd-brand"><strong>R&amp;D Portal</strong><span>R&amp;D HQ</span></div><div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● 사용자 로그인</span></div></header>
-      <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴"><span>⌂</span><span>MY</span><span className="active">과제 관리</span><span>업무 문서</span><span>시험 계획</span><span>승인</span><span>변경 관리</span><span>이슈/Risk</span><span>시스템 설정</span></nav>
+      <header className="rd-platform-header"><div className="rd-brand"><strong>R&amp;D Hub</strong><span>R&amp;D HQ</span></div><div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● 사용자 로그인</span></div></header>
+      <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴"><span title="홈"><svg className="ax-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span>MY</span><span className="active">과제 관리</span><span>업무 문서</span><span>시험 계획</span><span>승인</span><span>변경 관리</span><span>이슈/Risk</span><span>시스템 설정</span></nav>
       <div className="flex min-h-[calc(100vh-112px)] items-center justify-center px-5">
       <div className="w-full max-w-md">
         {/* Logo */}
@@ -36,7 +36,7 @@ export default function LoginPage() {
             <div className="w-10 h-10 bg-blue-600 rounded-md flex items-center justify-center">
               <span className="text-white font-bold text-lg">AX</span>
             </div>
-            <span className="text-slate-800 text-2xl font-bold tracking-tight">AX R&amp;D Portal</span>
+            <span className="text-slate-800 text-2xl font-bold tracking-tight">R&amp;D Hub</span>
           </div>
           <p className="text-slate-500 text-sm">연구개발 과제·설계·시험·승인 통합 관리</p>
         </div>
@@ -65,7 +65,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          © 2026 AX Platform · R&amp;D Portal v1.0
+          © 2026 AX Platform · R&amp;D Hub v1.0
         </p>
       </div>
       </div>

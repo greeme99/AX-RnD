@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   LayoutDashboard, ClipboardList, FileCheck2, ShieldCheck,
   FlaskConical, GitPullRequest, AlertTriangle, Settings,
-  Users, LogOut, Bell, ChevronRight,
+  Users, ChevronRight, Home,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
@@ -37,15 +37,16 @@ const navGroups = [
   },
 ];
 
-const ROLE_LABELS: Record<string, string> = {
-  ADMIN: '시스템 관리자', PMO: 'ERP PM', ENG: '실무 담당자',
-  REV: '검토자', APR: '승인자', QA: '시험/품질',
-};
-
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  // 전 모듈 공통 셸(ax-common.js)이 사용자 메뉴·로그아웃에 사용하는 훅이다.
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.AX_USER = user ? { name: user.name, email: user.email } : null;
+    w.AX_LOGOUT = () => { logout(); };
+  }, [user, logout]);
   const activeItem = navGroups.flatMap((group) => group.items).find((item) => pathname.startsWith(item.href));
 
   useEffect(() => {
@@ -62,8 +63,37 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="rd-portal min-h-screen bg-[#eef2f7] text-slate-800">
-      <header className="rd-platform-header"><div className="rd-brand"><strong>R&amp;D Portal</strong><span>R&amp;D HQ</span></div><div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div></header>
-      <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴"><span>⌂</span><span>MY</span><span className="active">과제 관리</span><span>업무 문서</span><span>시험 계획</span><span>승인</span><span>변경 관리</span><span>이슈/Risk</span><span>시스템 설정</span></nav>
+      <header
+        className="rd-platform-header"
+        data-ax-current-menu={activeItem?.label ?? '대시보드'}
+      >
+        <div className="rd-brand"><strong>AX-R&amp;D</strong><span>R&amp;D HQ</span></div>
+        <div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div>
+      </header>
+      <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴">
+        <Link
+          href="/dashboard"
+          className={pathname === '/dashboard' ? 'active' : ''}
+          aria-current={pathname === '/dashboard' ? 'page' : undefined}
+          title="홈"
+        >
+          <Home size={16} />
+        </Link>
+        <Link href="/dashboard" title="즐겨찾기">☆ MY</Link>
+        <div className="rd-nav-divider" />
+        <Link href="/projects" className={pathname.startsWith('/projects') ? 'active' : ''} aria-current={pathname.startsWith('/projects') ? 'page' : undefined}>과제 관리</Link>
+        <Link href="/documents" className={pathname.startsWith('/documents') ? 'active' : ''} aria-current={pathname.startsWith('/documents') ? 'page' : undefined}>업무 문서</Link>
+        <Link href="/tests" className={pathname.startsWith('/tests') ? 'active' : ''} aria-current={pathname.startsWith('/tests') ? 'page' : undefined}>시험 계획</Link>
+        <Link href="/approvals" className={pathname.startsWith('/approvals') ? 'active' : ''} aria-current={pathname.startsWith('/approvals') ? 'page' : undefined}>승인</Link>
+        <Link href="/changes" className={pathname.startsWith('/changes') ? 'active' : ''} aria-current={pathname.startsWith('/changes') ? 'page' : undefined}>변경 관리</Link>
+        <Link href="/issues" className={pathname.startsWith('/issues') ? 'active' : ''} aria-current={pathname.startsWith('/issues') ? 'page' : undefined}>이슈/Risk</Link>
+        <span
+          title="화면 설정"
+          onClick={() => (window as unknown as { AXCommon?: { showSettings?: () => void } }).AXCommon?.showSettings?.()}
+        >
+          시스템 설정
+        </span>
+      </nav>
       <div className="rd-workspace flex min-h-[calc(100vh-112px)]">
       {/* Sidebar */}
       <aside className="w-60 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col">
@@ -100,44 +130,14 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
             </div>
           ))}
         </nav>
-
-        {/* User */}
-        <div className="px-4 py-3 border-t border-slate-200">
-          <div className="flex items-center gap-2.5 mb-2">
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
-              {user.name?.charAt(0) ?? 'U'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-slate-800 text-sm font-medium truncate">{user.name}</p>
-              <p className="text-slate-500 text-[10px]">{ROLE_LABELS[user.role] ?? user.role}</p>
-            </div>
-          </div>
-          <button
-            id="logout-btn"
-            onClick={logout}
-            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-slate-400 hover:bg-red-500/10 hover:text-red-400 text-xs transition-colors"
-          >
-            <LogOut size={13} />
-            로그아웃
-          </button>
-        </div>
       </aside>
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-14 flex items-center justify-between px-6 bg-white border-b border-slate-200 sticky top-0 z-10">
-          <div className="text-sm font-semibold text-slate-700">R&amp;D 업무 포털</div>
-          <div className="flex items-center gap-3">
-            <button className="relative p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition">
-              <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" />
-            </button>
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
-              {user.name?.charAt(0) ?? 'U'}
-            </div>
-          </div>
-        </header>
+        <div role="region" aria-label="R&amp;D Hub 상태 바" className="h-14 flex items-center justify-between px-6 bg-white border-b border-slate-200 sticky top-0 z-10">
+          <div className="text-sm font-semibold text-slate-700">R&amp;D Hub</div>
+        </div>
 
         {/* Page content */}
         <main className="flex-1 overflow-auto p-7">

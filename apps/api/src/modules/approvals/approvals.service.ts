@@ -1,10 +1,14 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RdmRelayService } from '../../common/rdm-relay.service';
 import { ApprovalDecision, DocumentStatus } from '@prisma/client';
 
 @Injectable()
 export class ApprovalsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Optional() private rdmRelay?: RdmRelayService,
+  ) {}
 
   async findAll(q: { status?: string; page?: number; limit?: number; projectId?: string }) {
     const { status, page = 1, limit = 20, projectId } = q;
@@ -119,6 +123,18 @@ export class ApprovalsService {
         data: { status: DocumentStatus.APPROVED },
       }),
     ]);
+
+    if (this.rdmRelay) {
+      const doc = await this.prisma.document.findUnique({ where: { id: req.documentId } });
+      await this.rdmRelay.publishDesignApproved({
+        approvalId: updated.id,
+        documentId: req.documentId,
+        projectCode: `RDM-${req.documentId.slice(0, 8).toUpperCase()}`,
+        title: doc?.title ?? `R&D 승인문서 ${req.documentId}`,
+        approvedBy: approverId,
+      });
+    }
+
     return updated;
   }
 

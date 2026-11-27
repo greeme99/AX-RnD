@@ -8,7 +8,12 @@ async function bootstrap() {
 
   // CORS
   app.enableCors({
-    origin: [process.env.NEXTAUTH_URL ?? 'http://localhost:3000', 'http://localhost:3007'],
+    origin: [
+      process.env.NEXTAUTH_URL ?? 'http://localhost:3000',
+      'http://localhost:3007',
+      'http://localhost:3008',
+      'http://localhost:3010',
+    ],
     credentials: true,
   });
 
@@ -17,7 +22,7 @@ async function bootstrap() {
 
   // Swagger
   const config = new DocumentBuilder()
-    .setTitle('R&D PLM Portal API')
+    .setTitle('R&D Hub API')
     .setDescription('Sprint 1 API 명세')
     .setVersion('1.0')
     .addBearerAuth()
