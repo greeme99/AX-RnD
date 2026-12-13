@@ -121,7 +121,7 @@ export class AuthService {
         name: dto.name,
         role: (dto.role as any) ?? 'ENG',
         deptCode: dto.deptCode ?? '',
-        companyCode: dto.companyCode ?? 'DY',
+        companyCode: dto.companyCode ?? 'AX',
         passwordHash,
       },
     });
