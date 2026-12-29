@@ -10,6 +10,7 @@ import { ChangesModule } from './modules/changes/changes.module';
 import { IssuesModule } from './modules/issues/issues.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { FilesModule } from './modules/files/files.module';
+import { MdmSyncModule } from './modules/mdm-sync/mdm-sync.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { FilesModule } from './modules/files/files.module';
     IssuesModule,
     DashboardModule,
     FilesModule,
+    MdmSyncModule,
   ],
 })
 export class AppModule {}
