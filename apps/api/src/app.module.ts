@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProjectsModule } from './modules/projects/projects.module';
@@ -27,5 +29,7 @@ import { MdmSyncModule } from './modules/mdm-sync/mdm-sync.module';
     FilesModule,
     MdmSyncModule,
   ],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}

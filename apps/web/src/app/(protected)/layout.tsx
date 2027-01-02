@@ -9,6 +9,7 @@ import {
   Users, ChevronRight, Home,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import { GuideMenu } from '@/components/GuideMenu';
 
 const navGroups = [
   {
@@ -68,7 +69,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
         data-ax-current-menu={activeItem?.label ?? '대시보드'}
       >
         <div className="rd-brand"><strong>AX-R&amp;D</strong><span>R&amp;D HQ</span></div>
-        <div className="rd-header-tools"><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div>
+        <div className="rd-header-tools"><GuideMenu /><span className="rd-search">⌕ 과제, 문서, 시험 검색</span><span>● {user.name}</span></div>
       </header>
       <nav className="rd-domain-nav" aria-label="R&amp;D 업무 메뉴">
         <Link
